@@ -32,3 +32,10 @@ The trade-off is strictness.  Malformed encoded words raise `DecodeError` (or `C
 ## The awkward edge
 
 RFC 2047 limits an encoded word to 75 characters, but this library does not split long input into multiple words.  `encode_q` and `encode_b` always return a single encoded word, even if it exceeds the limit.  If you need to emit headers that respect the 75-character bound, split the text yourself before calling the encoder.  The decoders accept arbitrarily long words because rejecting them would make the library unable to read headers produced by other tools.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
